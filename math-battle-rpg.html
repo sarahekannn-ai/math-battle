@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Math Battle Arena RPG</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI,Arial;
+    background:radial-gradient(circle at center,#0f2027,#203a43,#000);
+    color:white;
+    text-align:center;
+}
+
+h1{
+    margin:20px;
+    color:gold;
+}
+
+.game-container{
+    width:800px;
+    margin:auto;
+    background:#111827;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 0 30px black;
+}
+
+.top-info{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+.character{
+    width:40%;
+}
+
+.hp-bar{
+    height:20px;
+    background:#333;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:5px;
+}
+
+.hp-fill{
+    height:100%;
+    background:limegreen;
+    width:100%;
+    transition:0.3s;
+}
+
+.enemy-fill{
+    background:#ff4c4c;
+}
+
+.vs{
+    font-size:30px;
+    align-self:center;
+    color:gray;
+}
+
+.timer{
+    background:#b91c1c;
+    padding:10px;
+    font-size:20px;
+    border-radius:8px;
+    margin:15px 0;
+    font-weight:bold;
+}
+
+.question{
+    font-size:28px;
+    margin:20px 0;
+}
+
+input{
+    padding:10px;
+    font-size:20px;
+    width:150px;
+    text-align:center;
+    border-radius:8px;
+    border:none;
+}
+
+.battle-info{
+    margin-top:15px;
+    font-size:16px;
+    color:gold;
+}
+
+button{
+    margin-top:15px;
+    padding:10px 20px;
+    font-size:16px;
+    border:none;
+    border-radius:8px;
+    background:gold;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚔ Math Battle Arena 🛡</h1>
+
+<div class="game-container">
+
+<div class="top-info">
+    
+    <div class="character">
+        <h2>🧝 Hero</h2>
+        HP:
+        <div class="hp-bar">
+            <div class="hp-fill" id="playerHP"></div>
+        </div>
+        <p>Score: <span id="playerScore">0</span></p>
+    </div>
+
+    <div class="vs">VS</div>
+
+    <div class="character">
+        <h2>👾 Monster</h2>
+        HP:
+        <div class="hp-bar">
+            <div class="hp-fill enemy-fill" id="enemyHP"></div>
+        </div>
+        <p>Score: <span id="enemyScore">0</span></p>
+    </div>
+
+</div>
+
+<div class="timer">
+⏳ Time Left: <span id="time">20</span>s
+</div>
+
+<div class="question" id="question">Click Start</div>
+
+<input type="number" id="answer" placeholder="Your Answer">
+
+<br>
+<button onclick="startGame()">Start Battle</button>
+
+<div class="battle-info">
+Battle: <span id="battleCount">0</span>
+</div>
+
+</div>
+
+<script>
+let playerHP = 100;
+let enemyHP = 100;
+let playerScore = 0;
+let enemyScore = 0;
+let correctAnswer;
+let timeLeft = 20;
+let timer;
+let battle = 0;
+
+function updateHP(){
+    document.getElementById("playerHP").style.width = playerHP + "%";
+    document.getElementById("enemyHP").style.width = enemyHP + "%";
+}
+
+function generateQuestion(){
+    let a = Math.floor(Math.random()*4)+5;
+    let b = Math.floor(Math.random()*4)+5;
+    correctAnswer = a*b;
+    document.getElementById("question").innerText = a + " × " + b + " = ?";
+}
+
+function startTimer(){
+    timeLeft = 20;
+    document.getElementById("time").innerText = timeLeft;
+
+    timer = setInterval(()=>{
+        timeLeft--;
+        document.getElementById("time").innerText = timeLeft;
+
+        if(timeLeft <= 0){
+            clearInterval(timer);
+            enemyAttack();
+        }
+    },1000);
+}
+
+function checkAnswer(){
+    let userAnswer = parseInt(document.getElementById("answer").value);
+    clearInterval(timer);
+
+    if(userAnswer === correctAnswer && timeLeft > 0){
+        playerScore++;
+        enemyHP -= 20;
+        document.getElementById("playerScore").innerText = playerScore;
+    }else{
+        enemyAttack();
+    }
+
+    nextRound();
+}
+
+function enemyAttack(){
+    enemyScore++;
+    playerHP -= 20;
+    document.getElementById("enemyScore").innerText = enemyScore;
+}
+
+function nextRound(){
+    battle++;
+    document.getElementById("battleCount").innerText = battle;
+
+    if(playerHP <= 0){
+        alert("💀 You Lose!");
+        resetGame();
+        return;
+    }
+
+    if(enemyHP <= 0){
+        alert("🏆 You Win!");
+        resetGame();
+        return;
+    }
+
+    document.getElementById("answer").value="";
+    generateQuestion();
+    startTimer();
+}
+
+function resetGame(){
+    playerHP = 100;
+    enemyHP = 100;
+    playerScore = 0;
+    enemyScore = 0;
+    battle = 0;
+    updateHP();
+    document.getElementById("playerScore").innerText = 0;
+    document.getElementById("enemyScore").innerText = 0;
+    document.getElementById("battleCount").innerText = 0;
+    document.getElementById("question").innerText="Click Start";
+}
+
+function startGame(){
+    resetGame();
+    generateQuestion();
+    startTimer();
+}
+
+document.getElementById("answer").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){
+        checkAnswer();
+    }
+});
+
+updateHP();
+</script>
+
+</body>
+</html>
